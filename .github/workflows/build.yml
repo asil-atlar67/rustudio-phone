@@ -1,0 +1,105 @@
+# Builds a patched rustudio player for ARM64 Linux (phones). rustudio is GPL-3.0: https://github.com/rustudio-org/rustudio
+# The patch (also in every release as phone.patch): no lighting, part draws and terrain meshes with --no-render, a texture size limit.
+name: rustudio for the phone
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  SOURCE: 8d0697fa2cf2324bcc168dc7d74c77f3d6594c42
+  CARGO_TERM_PROGRESS_WHEN: never
+  CARGO_INCREMENTAL: "0"
+  RUSTUDIO_GIT_SHA: phone
+  CFLAGS: -march=armv8.2-a+dotprod+fp16+rcpc+crypto -mtune=cortex-a78 -O3
+  CXXFLAGS: -march=armv8.2-a+dotprod+fp16+rcpc+crypto -mtune=cortex-a78 -O3
+  RUSTFLAGS: -C target-feature=+lse,+dotprod,+fp16,+rcpc,+crc,+aes,+sha2
+jobs:
+  build:
+    runs-on: ubuntu-22.04-arm
+    timeout-minutes: 120
+    steps:
+      - name: Source and patch
+        run: |
+          base64 -d <<'END' | gunzip > phone.patch
+          H4sIAAAAAAAC/71ZbW/bOBL+7l/BurhWPtuKHTtOom6LzTZtt0DSHNL2UKAotLRE2UQkUUdKcd2X/37PkHIqJU6THg6rL45Ecjic
+          eWbmGSaWScKGw4UsGd95zvVC+aXKUjZvvHRkHovPbHowOhzH3PcPDvhod3TIxqPRbDrtDIfD1tpOv99vr//9dzbcnY0HE9ann/GI
+          4UukYrEQ+bDKZWnYU7a7N+uwDvs4r2QaD2NRCOyaR1KYTx22krkWRlU6Epj6lV0KbaTK8Xd35I/9ybQ7YLFIeJWWw0TwssJsDCY8
+          NYJ97/Q7/YfsRObVZ4ZFnBVLlQvmlUvBipSvhcbndN0LWKSVMcNI81Iwmacyl/liwGhyrS4jdf1O/2OhVSJT4VtRnzp9mS+Fdifp
+          apEKbkS3009LRR/Kpczxdv3I407flFoWNMWss7lKTbcTNz1iNTE7ujJlFUs1dNq2HXXnnNp/e+O9/fF+4vuzyfwgORi3/Xe3FOfW
+          u+eRt/cG+6y/NxiPydO1s/yV0hem4NaFpa5Eh4lYlttHUhmJ3IgtI7D9xsMweyYznqYqwvDHLkATbD50MQg0tXHUnH4dRECQKkgb
+          ntZ7/RRS7MoCkdIOlAUvlyTM93dag93W9GK5NjIyt66ox9uLNB1C37rGDdOS+6DH6GhnwTMRXkqx8rW53avXZ24ywfxgf2808f3D
+          PQDogN8LSTdk/RRPN2YTqvYns8GM9eln1+aQJGcivwwjXpB7whVE6bCUmfB6bPiMnVl//pZMdp+xrx1Gz/dehwzb6e/s7LDz92/f
+          vT9+fRa+OQvPX7w5fnEevnx/cvJ0HMCE+ZXVTSnTlFkkMlWVwOZiWdrEUHBdsljzlXECeR4zSiqv3r9mAvBas0TjEMg0Cgkkw3SB
+          VFYue8ggte65Ct02YVKlqdN7rlQKhfuksCl5KSN29ibAn3EQmHUeBcFZHokTFV38RlOfAQ5bxoIgFyuv98TJ+efZG38hylDpEFmt
+          9L59c2ugQxBcch0q43VvMUi350sTGkV27XX6Np/eYj+c/ClUpUO2bLixijQs5TK2dnQWelMunbTaVHXMMTihYcIB44aZCMkSmVML
+          HrOjuVFpVYq38ovYas9FJZ05q9n0mjVvMSYm3s+WPzflVjvi8DCjuvB6PlASwh659+3yG7v0UQEyfAU4jAgCq4TnZvb8Kl9pXmAn
+          b9zzM/4ZP7UD2I/zXh20xg37P+GG/U+4cQdt4IUidzwbH1DojmeT3cF4QrErsyJlr8jlm9Ck8k9PUc3pdKRVaIPLe5QBLkakSW/j
+          SHqAmQbEApYrF4sM0UZsIb0EbIyi75kwS6RvG5/is8vlCMaWrFhQfY5ZoixcMyYAYqF95r0DeA3qkTCPWbTk+UIgB5jSimAiQ5YR
+          sd/7IUwmVlnfKQYRsEYOmgAvPXrUHArJS6I9/GBrVmgcm55Yq8KzgqxefskvROhUM7D5k9tmXybhfRZoARPljY/fO6xhqRco23ye
+          ilNnVarisJuRAJAN9JSb0oVtQO9S20RJxlMF6nBLFspZtMRqmRMVgwAP5teCWGB5lU/tcnyNYaXegObSV2TkNG4Jo/kY/DdqRqF0
+          +ZJUML5F4HQ0tsVjOprs17zkBgIpC/0JGcaKjxRFJPCiNYfQFNkovQJAjN8qv7BYo8kbV9OBpfkhjsQ/NoP6JMo4A1Flo0Jniwqy
+          o4Vn7LtlG+jXG4epiu8dAEQ0F4yca8+A7RzyB/RG21VpzArwVlYV/t8JWCujcaLQ6eVHYMra+xX8paJkZI06pOsUloksCOjcP0y1
+          ZbtNUqOnVgDZAHq76KBPLbP3mgtoY+8tJbWNmQBF9256PSjitW3ITQhVPEy6aUCMaZFAPhNEJ786iI4nexaiY2qStkO0dvtRFFVZ
+          lVKbAliipbGNC4u4jSUjNCqni0DjsxdJIiLETwaOxebCls91S9xcJERiy02eA/3luSG6kkdrRJ8xFHRRCoYGeFHzYqkWMzkvzFKV
+          fqftaOF2DDmpGcbllXFuDPTdgkR+FjHeGwUvLlH/Mpl7mYiWQfDyQ3j8Ljw9+tDEyrYKIC7ROtR5f67iNTZwweB4G1toGWP4Yg36
+          phXMoXRLYK0i8/icSMp0xP7BVIKm0fGTRv+4EnkJs7gMkPX+1ni6K0Iou5CvnrrdsEH9xWtCGsd9nQMXaSmHaLFjtWJvHXYeseep
+          xPmAGhTFAVstKWnw+iurJy9Bys7etuQlKqqcuU8pa9biLuuMXOdJVM6aRq+EdUqhBU1h/6l4Ksu1C4fpzLaR0+nhbHBwazTU+yps
+          syRemLvcWtbl/ihd8bU5y9+pgv0BHj9HVo9fVeChBfQriVbuHt+QJsCprEgYzZDPSywHCuhck2MowheiTU+BN3MhiwImviHtL0jz
+          iZr8RaK0qAzRDBudCFm8GUc4gKQEjS9VBNhnd8r+/OJ3hk1hANaDFusjOC3Vit6uQ4RggM9hXIkNDJp4dPSMgc+50LT6QDBZBBy0
+          B9hv49NPn7LRtWz9U6Xw90aJa07b6BgSSjf9X0gNcxDMkXgQ9AaEQXhdKwDm6zaxu3nItvDOHFQUpZlSjc3JjU93rJK5EbSs+frk
+          3o10BhTd2UPXk+r2eV/s8vHBoe8nh/F8Kg7v3T5vxNzZOW8mWuo9OATvHoz3EEEd9vDBxyhZhLwstVdybZm9vbNyEW26gzq2AZBq
+          btamBC4bw71P1Dw/JCFefStCw1e3LhjH6CJVc56G9hMvlf5EF122Hzk6OTl7HrDN/CA4laebG5mbH5/Ymzu7GbjN9g1Jo207svaO
+          1wBWX9/pIKi3fK6qnJr6o1qZX5r/hFoX8Dayu2vFhKO/wbkwyK6/eb1nm/C8x3Fsgv+V/cF/uL4g6JYYFvFVkr+S4sABOfY35EUR
+          BLqCsp27Lo1c9LsLmaKiuxazHe/bJ26ujEZ74/3owPfjWTKZI/39FPO3iNqO+1smE/Zn+xMiVPTT5FNF9RyTmqz/LWKBrAkPfpZZ
+          lbFYZiK3t4PUDlZFqjj1hvbC56qDrGnTvIoRRz+EoZgZQ45F8GAbWBWhA0GVdv0kNqfuiT1jE/ZK/sFe/eu9qbdgVO3RSX0RfqsX
+          ptZbAt/11iHUDKGi98j1BHTJMdm91hpcNeXvXnx49/78BZGn8Pj1Kd3P0KF4fSNuL9wbvIaKPTUqUKslzyy5rpnU+dGp67VM/pjI
+          NjFQw1IwAogBFVd63WZDlOdtWs57G8a+5bbkmqL3vC+Z7F7dl2xnSSy3Vyeoadv5kovIVjbEllrJuLuJRnqula9aNg5XTw5RVGGC
+          EIFPfI3+ocG+1/ye7Y132fcnnf8CFZsuS28ZAAA=
+          END
+          echo "115d7e2c237a8b5ef370475015480546cd4033ee0b2ba3e611f1cb40e5b9148b  phone.patch" | sha256sum -c
+          mkdir src
+          curl -sSfL "https://codeload.github.com/rustudio-org/rustudio/tar.gz/$SOURCE" | tar xz -C src --strip-components=1
+          cd src
+          git init -q .
+          git apply ../phone.patch
+          nproc; free -g; df -h .
+      - name: Compiler and libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq pkg-config g++ libasound2-dev libudev-dev
+          command -v rustup || curl -sSf https://sh.rustup.rs | sh -s -- -y -q --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.cargo/bin:$PATH"
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src
+          cache-on-failure: true
+      - name: Build
+        working-directory: src
+        run: cargo build -p rustudio-player --profile phone
+      - name: Pack
+        run: |
+          O=out/rustudio-phone
+          mkdir -p $O
+          cp src/target/phone/rustudio-player $O/rustudio
+          cp src/api-dump.json src/LICENSE src/README.md phone.patch $O/
+          echo "$SOURCE" > $O/SOURCE_COMMIT
+      - name: Second version with another memory allocator
+        continue-on-error: true
+        working-directory: src
+        run: |
+          cargo build -p rustudio-player --profile phone --features mimalloc
+          cp target/phone/rustudio-player ../out/rustudio-phone/rustudio-mi
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tar czf rustudio-phone.tar.gz -C out rustudio-phone
+          sha256sum rustudio-phone.tar.gz | tee SHA256SUMS
+          ls -lh rustudio-phone.tar.gz
+          gh release create "build-$GITHUB_RUN_NUMBER" rustudio-phone.tar.gz SHA256SUMS phone.patch --repo "$GITHUB_REPOSITORY" --title "build $GITHUB_RUN_NUMBER" --notes "rustudio ($SOURCE) with phone.patch, ARM64 Linux, GPL-3.0"
